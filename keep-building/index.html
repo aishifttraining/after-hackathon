@@ -1,0 +1,536 @@
+<title>Keep Building Pack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F6; --ink:#1B2430; --muted:#5A6676; --line:#D0D7DE;
+  --screen:#FFFFFF; --screen-2:#F6F8FA; --accent:#3A4FD8; --accent-soft:#E3E7FB;
+  --ok:#1F8A5B; --ok-soft:#DDF3E8; --warn:#9A6400; --warn-soft:#FFF3D6;
+  --btn-green:#1F883D; --ok-ink:#176B47;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A22; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2E3845;
+    --screen:#0F141A; --screen-2:#18202A; --accent:#8C9BFF; --accent-soft:#232B55;
+    --ok:#4CC38A; --ok-soft:#153325; --warn:#F0B64A; --warn-soft:#3A2C0E; --btn-green:#238636; --ok-ink:#4CC38A;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A22; --ink:#E6EBF1; --muted:#9AA6B5; --line:#2E3845;
+  --screen:#0F141A; --screen-2:#18202A; --accent:#8C9BFF; --accent-soft:#232B55;
+  --ok:#4CC38A; --ok-soft:#153325; --warn:#F0B64A; --warn-soft:#3A2C0E; --btn-green:#238636; --ok-ink:#4CC38A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+h1,h2,h3{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;line-height:1.15;margin:0}
+header h1{font-size:clamp(2rem,6vw,3.1rem);font-weight:800;letter-spacing:-.02em;max-width:14ch}
+header p{color:var(--muted);max-width:56ch;margin:16px 0 0}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section.part{margin-top:64px}
+.part > h2{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.01em}
+.part > p.lede{color:var(--muted);margin:8px 0 0}
+ol.steps{list-style:none;padding:0;margin:28px 0 0;counter-reset:s}
+ol.steps > li{counter-increment:s;position:relative;padding-left:56px;margin-bottom:44px}
+ol.steps > li::before{content:counter(s);position:absolute;left:0;top:-2px;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;display:grid;place-items:center}
+ol.steps > li::after{content:"";position:absolute;left:18px;top:44px;bottom:-40px;width:2px;background:var(--line)}
+ol.steps > li:last-child::after{display:none}
+.steps h3{font-size:1.25rem;font-weight:600}
+.steps p{margin:6px 0 0}
+.steps b{font-weight:700}
+.small{font-size:12.5px;color:var(--muted)}
+.share{margin-top:16px;border-radius:12px;background:var(--ok-soft);border:1px solid var(--ok);padding:16px 18px}
+.share strong{display:block;color:var(--ok-ink);margin-bottom:4px}
+.share code{font-size:15px;font-weight:700;word-break:break-all;color:var(--ink);font-family:"Figtree",sans-serif}
+.note{margin-top:16px;border-radius:12px;background:var(--warn-soft);border-left:4px solid var(--warn);padding:14px 16px;font-size:15.5px}
+.note strong{color:var(--warn)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px}
+@media (max-width:480px){
+  body{font-size:16px}
+  ol.steps > li{padding-left:0;padding-top:50px}
+  ol.steps > li::before{top:0}
+  ol.steps > li::after{display:none}
+}
+.term{background:#0B0F14;color:#D7E0EA;border-radius:10px;border:1px solid #2A3542;overflow:hidden;margin:16px 0 0;box-shadow:0 12px 28px -18px rgba(0,0,0,.6)}
+.term .bar{background:#161D26;padding:7px 10px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #2A3542;font-size:12.5px;color:#8DA0B5}
+.term .bar i{width:9px;height:9px;border-radius:50%;background:#39465A;display:block}
+.term pre{margin:0;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-variant-ligatures:none}
+.term .g{color:#7EE0A6}.term .b{color:#8FB6FF}.term .y{color:#F5C96B}.term .d{color:#7C8AA0}
+.term .cur{background:#D7E0EA;color:#0B0F14}
+.os{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-top:16px}
+@media (max-width:620px){.os{grid-template-columns:1fr}}
+.os h4{margin:0 0 6px;font-family:"Bricolage Grotesque",sans-serif;font-size:15px}
+.ctx{border:1px solid var(--line);border-radius:8px;background:var(--screen);font-size:13px;overflow:hidden}
+.ctx div{padding:6px 12px;border-top:1px solid var(--line)}
+.ctx div:first-child{border-top:0}
+.ctx .on{background:var(--accent-soft);font-weight:700}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--paper);font-weight:700;font-size:17px;padding:12px 22px;border-radius:12px;text-decoration:none;margin-top:14px}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.cta-addr{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.cta-addr b{color:var(--ink)}
+.term .sel{background:#264F78;color:#FFD2CC}
+ol.steps.demo > li::before{content:counter(s, upper-alpha)}
+.stuck-link{font-weight:700;color:var(--accent)}
+.nw{white-space:nowrap}
+
+/* Layout: one reading column. The habits in order of importance, each with a picture made of HTML boxes (reflows on a phone), a short why, and copyable prompts. */
+:root{--c1:#3A4FD8;--c2:#1F8A5B;--hot:#A83232;--hot-soft:#FBE3E3;--tag-ok:#17704A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#8C9BFF;--c2:#4CC38A;--hot:#FF8A8A;--hot-soft:#3A1A1A;--tag-ok:#4CC38A;--btn-green:#238636}}
+:root[data-theme="dark"]{--c1:#8C9BFF;--c2:#4CC38A;--hot:#FF8A8A;--hot-soft:#3A1A1A;--tag-ok:#4CC38A;--btn-green:#238636}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+.start{margin-top:28px;border:2px solid var(--ok);background:var(--ok-soft);border-radius:14px;padding:16px 18px}
+.start h2{font-size:1.3rem;font-weight:800}
+.start ol{margin:8px 0 0;padding-left:22px}
+.start a{color:var(--ink);font-weight:700}
+.basics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.basic{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.basic h3{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+.basic p{margin:4px 0 0;font-size:15.5px}
+.os-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--screen-2);border:1px solid var(--line);margin-right:4px}
+.map{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px}
+.map li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.map .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--paper);background:var(--ink)}
+.map a{color:var(--ink);font-weight:700;text-decoration:none}
+.map a:hover{text-decoration:underline}
+.map span.t{display:block;color:var(--muted);font-size:14.5px;font-weight:400}
+.rank{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:10px;background:var(--accent-soft);color:var(--accent)}
+.rank.top{background:var(--hot-soft);color:var(--hot)}
+.part{scroll-margin-top:72px}
+.fig{margin:20px 0 0;background:var(--screen);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fig figcaption{font-size:14.5px;color:var(--muted);margin-top:10px}
+/* memory bars */
+.bar-row{margin-top:10px}
+.bar-row:first-child{margin-top:0}
+.bar-row .lbl{font-weight:700;font-size:15px}
+.meter{height:30px;border-radius:8px;background:var(--screen-2);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:flex;align-items:center;height:100%;padding-left:10px;font-style:normal;font-weight:700;font-size:14px;color:var(--paper)}
+.meter.ok i{width:25%;background:var(--tag-ok)}
+.meter.bad i{width:95%;background:var(--hot)}
+.bar-row p{margin:4px 0 0;font-size:15px}
+/* flows: boxes with arrows, stack on phones */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.flow.three{grid-template-columns:repeat(3,1fr)}
+.flow > div{position:relative;border-radius:12px;padding:12px;border:1.5px solid var(--line);background:var(--screen-2);min-width:0}
+.flow > div b{display:block;font-size:15.5px}
+.flow > div span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.flow > div:not(:last-child)::after{content:"\2192";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--muted);font-weight:700;font-size:18px}
+.flow .s1{border-color:var(--c1);background:var(--accent-soft)}
+.flow .s2{border-color:var(--c2);background:var(--ok-soft)}
+.flow .s3{border-color:var(--warn);background:var(--warn-soft)}
+.again{font-size:14px;color:var(--muted);margin-top:10px}
+@media (max-width:620px){
+  .flow,.flow.three{grid-template-columns:1fr}
+  .flow > div:not(:last-child)::after{content:"\2193";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}
+}
+/* glass house */
+.glass{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:18px;align-items:center}
+@media (max-width:560px){.glass{grid-template-columns:1fr}}
+.glass svg{width:100%;max-width:220px;height:auto;display:block}
+.glass svg text{font-family:"Figtree",system-ui,sans-serif}
+.glass p{margin:0 0 6px}
+.glass .red{color:var(--hot);font-weight:700}
+/* stairs */
+.stairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end}
+.stairs div{border-radius:8px 8px 0 0;padding:10px;font-size:14.5px;font-weight:600;border:1.5px solid var(--line);background:var(--screen-2)}
+.stairs div:nth-child(1){min-height:60px}
+.stairs div:nth-child(2){min-height:95px;background:var(--accent-soft);border-color:var(--c1)}
+.stairs div:nth-child(3){min-height:130px;background:var(--ok-soft);border-color:var(--c2)}
+.stairs div:nth-child(4){min-height:165px;background:var(--warn-soft);border-color:var(--warn)}
+@media (max-width:480px){.stairs{grid-template-columns:repeat(2,1fr)}.stairs div{min-height:0!important;border-radius:8px}}
+.why{margin-top:18px;border-radius:12px;background:var(--accent-soft);padding:14px 16px}
+.why strong{color:var(--accent)}
+.why ul{margin:6px 0 0;padding-left:20px}
+.do{margin-top:22px}
+.do > h3{font-size:1.15rem;font-weight:700;margin-bottom:4px}
+.rules{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.rules li{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rules li > b:first-child{display:block}
+.rules.must li{border-left:4px solid var(--hot)}
+.prompt{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--screen-2);padding:12px 14px}
+.prompt .lbl{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.prompt p.txt{margin:6px 0 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;word-break:break-word}
+.copy{appearance:none;border:0;cursor:pointer;background:var(--btn-green);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px}
+.copy:hover{filter:brightness(1.08)}
+.copy:focus-visible{outline:3px solid var(--btn-green);outline-offset:3px}
+.copied{margin-left:10px;font-size:14px;font-weight:600;color:var(--ok)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.key{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.key code,kbd{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:15px;background:var(--screen-2);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 7px;color:var(--ink)}
+.key p{margin:6px 0 0;font-size:15px}
+.res{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.res li{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.res a{color:var(--accent);font-weight:700}
+.res span{display:block;color:var(--muted);font-size:14.5px}
+.term .w{color:#FFFFFF;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.stepnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);margin:0 -20px;padding:10px 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.stepnav a{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--screen);color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap}
+.stepnav a span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.stepnav a:hover{border-color:var(--accent)}
+.stepnav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stepnav a.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.stepnav a.on span{color:var(--paper)}
+@media (min-width:760px){.stepnav{flex-wrap:wrap;overflow-x:visible}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<div class="wrap">
+<nav class="stepnav" aria-label="Steps">
+  <a href="#helpers" data-step="helpers"><span>Step 1</span>Helpers</a>
+  <a href="#context" data-step="context"><span>Step 2</span>One task, one chat</a>
+  <a href="#security" data-step="security"><span>Step 3</span>Secrets</a>
+  <a href="#deploy" data-step="deploy"><span>Step 4</span>Put it online</a>
+  <a href="#learn" data-step="learn"><span>Step 5</span>Learn</a>
+  <a href="#shortcuts" data-step="shortcuts"><span>Step 6</span>Cheat codes</a>
+  <a href="#resources" data-step="resources"><span>Step 7</span>Learn more</a>
+</nav>
+
+<header>
+  <p class="kicker">KKU Claude Code Hackathon · What next · Part 2 of 2</p>
+  <h1>Your Keep Building Pack</h1>
+  <p>You built a real project with Claude Code. This pack helps you keep building. The habits are in order: the most important one is first. Not set up on your own computer yet? Do <a href="../get-started/">Set Up Your Own Claude Code</a> first, then come back here.</p>
+</header>
+
+<div class="start">
+  <h2>Your next steps</h2>
+  <ol>
+    <li><a href="#helpers">Add Claude's helpers</a> (step 1, one line).</li>
+    <li>Then use the habits, from step 2. Your projects stay yours, on your laptop and on your GitHub.</li>
+  </ol>
+</div>
+
+<div class="basics" aria-label="Basics">
+  <div class="basic">
+    <h3>Open Claude Code in your project</h3>
+    <p><span class="os-tag">Windows</span> Open your project folder. Right-click an empty space. Click <b>Open in Terminal</b> (or hold <kbd>Shift</kbd>, right-click, <b>Open PowerShell window here</b>).</p>
+    <p><span class="os-tag">Mac</span> Open Terminal. Type <b>cd</b> and a space, drag your project folder into the window, press <kbd>Return</kbd>.</p>
+    <p>Then type <b>claude</b> and press Enter.</p>
+  </div>
+  <div class="basic">
+    <h3>Paste</h3>
+    <p><span class="os-tag">Windows</span> <kbd>Ctrl</kbd>+<kbd>V</kbd>. Nothing happens? <b>Right-click</b> inside the window. It pastes.</p>
+    <p><span class="os-tag">Mac</span> <kbd>Cmd</kbd>+<kbd>V</kbd>.</p>
+    <p>Then press Enter.</p>
+  </div>
+  <div class="basic">
+    <h3>Commands start with /</h3>
+    <p>Typing <b>/</b> shows <b>ظ</b>? Your keyboard is in Arabic. Switch it to English (Windows: <kbd>Alt</kbd>+<kbd>Shift</kbd>), then type again.</p>
+  </div>
+</div>
+
+<ol class="map" aria-label="What is in this pack">
+  <li><span class="n">1</span><a href="#helpers">Add Claude's helpers<span class="t">One line, then Claude knows handoff and grill me</span></a></li>
+  <li><span class="n">2</span><a href="#context">One task, one chat<span class="t">The habit that fixes most problems</span></a></li>
+  <li><span class="n">3</span><a href="#security">Keep secrets secret<span class="t">Keys, passwords and personal data</span></a></li>
+  <li><span class="n">4</span><a href="#deploy">Put it online the right way<span class="t">Save your work, check your link</span></a></li>
+  <li><span class="n">5</span><a href="#learn">Learn while you build<span class="t">Your language, grill me, ask why</span></a></li>
+  <li><span class="n">6</span><a href="#shortcuts">Cheat codes<span class="t">Keys and commands that save time</span></a></li>
+  <li><span class="n">7</span><a href="#resources">Where to learn more<span class="t">Free official courses</span></a></li>
+</ol>
+
+<!-- ============ 1 HELPERS ============ -->
+<section class="part" id="helpers">
+  <span class="rank">Do this first</span>
+  <h2>Step 1: Add Claude's helpers</h2>
+  <p class="lede">One line teaches Claude two new words, <b>handoff</b> and <b>grill me</b>, and asks it to answer in your language. The habits below use them.</p>
+
+  <div class="why"><strong>What you get</strong>
+    <ul>
+      <li><b>handoff</b>: type it when a chat gets long or you stop for the day. Claude saves where you are, so a new chat can continue. Your limit lasts longer.</li>
+      <li><b>grill me</b>: type it before you build. Claude asks you simple questions about your idea, one at a time, so you build the right thing.</li>
+      <li><b>Your language</b>: Claude answers in the language you write in, with simple words.</li>
+      <li><b>Safer</b>: Claude asks you before it deletes any file.</li>
+    </ul>
+    <p style="margin:8px 0 0">It changes nothing else on your laptop, and you can remove it with one line (below).</p>
+  </div>
+
+  <div class="do"><h3>Do this once</h3>
+    <ol class="steps">
+      <li><h3>Open Claude Code in your project</h3><p>See "Open Claude Code in your project" at the top of this page.</p></li>
+      <li><h3>Copy this line and paste it into Claude Code</h3>
+        <div class="prompt"><span class="lbl">From your hackathon team</span>
+          <p class="txt">Install my Claude helper pack. Run this command in bash and tell me the result in simple words: curl -fsSL https://raw.githubusercontent.com/Coach-Foundation/claude-code-best-practices/student-v1/student-pack/install.sh | bash</p>
+          <button class="copy" type="button" data-copy="Install my Claude helper pack. Run this command in bash and tell me the result in simple words: curl -fsSL https://raw.githubusercontent.com/Coach-Foundation/claude-code-best-practices/student-v1/student-pack/install.sh | bash">Copy</button><span class="copied" role="status" aria-live="polite"></span>
+        </div>
+        <p>Claude asks if it can run a command. This one is from your hackathon team: choose <b>Yes</b>. For any other command from the internet, read it first (step 3).</p>
+      </li>
+      <li><h3>Close Claude Code and open it again</h3><p>Type <b>/exit</b>, then <b>claude</b>. Now you can type <b>handoff</b> and <b>grill me</b>.</p></li>
+    </ol>
+  </div>
+  <p class="small">Want to undo it? Paste this into Claude Code: Remove my Claude helper pack. Run this command in bash and tell me the result in simple words: curl -fsSL https://raw.githubusercontent.com/Coach-Foundation/claude-code-best-practices/student-v1/student-pack/remove.sh | bash</p>
+</section>
+
+<!-- ============ 2 CONTEXT ============ -->
+<section class="part" id="context">
+  <span class="rank top">Most important habit</span>
+  <h2>Step 2: One task, one chat</h2>
+  <p class="lede">Claude remembers everything in your chat. That memory has a limit. When a chat gets long, Claude starts to make mistakes.</p>
+
+  <figure class="fig" aria-label="A short chat and a very long chat">
+    <div class="bar-row"><span class="lbl">Short chat</span><div class="meter ok"><i>25%</i></div><p>Claude remembers your rules.</p></div>
+    <div class="bar-row" style="margin-top:16px"><span class="lbl">Very long chat</span><div class="meter bad"><i>95% full</i></div><p>Claude forgets what you said at the start, repeats mistakes, and uses your limit faster.</p></div>
+    <figcaption>Type <b>/context</b> to see how full the memory is.</figcaption>
+  </figure>
+
+  <figure class="fig" aria-label="The loop after every task">
+    <div class="flow">
+      <div class="s1"><b>1. Do one task</b><span>for example, add a form</span></div>
+      <div class="s2"><b>2. Handoff note</b><span>Claude writes a short note</span></div>
+      <div class="s3"><b>3. Clear</b><span>type /clear</span></div>
+      <div><b>4. Start again</b><span>Claude reads the note</span></div>
+    </div>
+    <p class="again">Then the next task. Do this after every task.</p>
+  </figure>
+
+  <div class="do"><h3>Do this</h3>
+    <ol class="steps">
+      <li><h3>Give Claude one task at a time</h3><p>"Add a contact form" is one task. "Make the whole website" is too big. Split big jobs into small tasks.</p><p>You corrected Claude two times and it is still wrong? Stop. Clear the chat and try again with a clearer message.</p></li>
+      <li><h3>When the task works, type handoff</h3><p>Claude writes a short note, HANDOFF.md, about where you are. It never goes to GitHub.</p></li>
+      <li><h3>Clear the chat</h3><p>Type <b>/clear</b> and press Enter. Your files stay. Only the chat memory is emptied.</p></li>
+      <li><h3>Type: read the handoff</h3><p>Claude reads the note and continues with the next task.</p>
+        <p class="small">No helpers (step 1)? Copy these instead. After the task: "Write a short handoff note in HANDOFF.md: what we finished, what is not finished, the next step, and any problem. Keep HANDOFF.md out of GitHub (.gitignore)." After /clear: "Read HANDOFF.md and tell me the next step."</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="do"><h3>Give your project a notebook: CLAUDE.md</h3>
+    <p>CLAUDE.md is a file in your project folder. Claude reads it at the start of every chat. Write there the few rules Claude must always follow, for example "the website must work on a phone".</p>
+    <ul class="rules">
+      <li><b>Make one</b>Type <b>/init</b> in your project. Claude writes a first CLAUDE.md for you.</li>
+      <li><b>Keep it short</b>Only rules that matter every time. A long CLAUDE.md fills the memory in every chat.</li>
+      <li><b>Same mistake two times?</b>Ask Claude: "Add a rule to CLAUDE.md so this does not happen again."</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 3 SECURITY ============ -->
+<section class="part" id="security">
+  <span class="rank top">Very important</span>
+  <h2>Step 3: Keep secrets secret</h2>
+  <p class="lede">A stolen key can cost you money. Leaked data can hurt real people. We learned these rules by building real projects, and by asking security experts.</p>
+
+  <figure class="fig" aria-label="A public GitHub project is like a glass house">
+    <div class="glass">
+      <svg viewBox="0 0 220 190" role="img" aria-labelledby="glassT">
+        <title id="glassT">A glass house with four files inside. Two of them, an API key and phone numbers, are marked red.</title>
+        <path d="M10 70 L110 10 L210 70 Z" fill="none" stroke="var(--c1)" stroke-width="3"/>
+        <rect x="20" y="70" width="180" height="110" fill="var(--accent-soft)" stroke="var(--c1)" stroke-width="3"/>
+        <g font-size="12.5" text-anchor="middle">
+          <rect x="30" y="84" width="76" height="34" rx="6" fill="var(--screen)" stroke="var(--line)"/><text x="68" y="106" fill="var(--ink)">index.html</text>
+          <rect x="114" y="84" width="76" height="34" rx="6" fill="var(--screen)" stroke="var(--line)"/><text x="152" y="106" fill="var(--ink)">app.js</text>
+          <rect x="30" y="130" width="76" height="34" rx="6" fill="var(--hot-soft)" stroke="var(--hot)"/><text x="68" y="152" fill="var(--hot)" font-weight="700">API key</text>
+          <rect x="114" y="130" width="76" height="34" rx="6" fill="var(--hot-soft)" stroke="var(--hot)"/><text x="152" y="152" fill="var(--hot)" font-weight="700">phones</text>
+        </g>
+      </svg>
+      <div>
+        <p><b>A public project on GitHub is a glass house.</b></p>
+        <p>Anyone in the world can read every file, and every old version.</p>
+        <p class="red">Deleting a file later is not enough. The old version is still there.</p>
+        <p>Your website code is public too. Anyone can see it in their browser.</p>
+        <p>Your hackathon project is private. Do the security check below before you ever make it public.</p>
+      </div>
+    </div>
+  </figure>
+
+  <div class="do"><h3>Must do</h3>
+    <ul class="rules must">
+      <li><b>Never put a key or password in your code</b>A key inside a website is never secret.</li>
+      <li><b>Keep secrets in a .env file</b>.env is a private file that stays on your laptop and never goes to GitHub. Ask Claude: "Put this key in .env and make sure .env is never uploaded to GitHub."</li>
+      <li><b>A key was uploaded by mistake?</b>Go to the website where you made the key. Turn it off and make a new one. Deleting the file is not enough.</li>
+      <li><b>No real personal data</b>No phone numbers, emails, ID numbers or addresses of real people, including your own. Use made-up examples.</li>
+    </ul>
+  </div>
+
+  <div class="do"><h3>Also good</h3>
+    <ul class="rules">
+      <li><b>Read before you press Yes</b>Claude asks before most commands. Not sure what it does? Choose No and ask: "What does this command do? Is it safe?"</li>
+      <li><b>GitHub stopped your upload because it found a secret?</b>Good. It protected you. Do not skip it. Ask Claude: "GitHub blocked my upload because of a secret. Take the secret out of my saved changes, put it in .env, then upload again."</li>
+      <li><b>Careful with text from the internet</b>A web page or file can hide instructions for Claude. Claude suddenly wants to do something you did not ask for? Press <kbd>Esc</kbd> and ask why.</li>
+      <li><b>Logins, payments, or other people's data?</b>Do not put these online for real users until an experienced developer has checked your project.</li>
+    </ul>
+  </div>
+
+  <div class="term" role="img" aria-label="Claude asks for permission before it runs a command">
+    <div class="bar"><i></i><i></i><i></i><span>Claude Code</span></div>
+    <pre><span class="w">Bash command</span>
+  <span class="y">git push</span>
+<span class="g">&gt; 1. Yes</span>
+  2. Yes, and don't ask again ...
+  3. No</pre>
+  </div>
+  <p class="small" style="margin-top:6px">This is what a permission question looks like. Read the command first.</p>
+
+  <div class="prompt"><span class="lbl">Before you publish: copy into Claude Code</span>
+    <p class="txt">Check this project for security problems before I publish it: passwords, API keys or tokens in any file or in old versions, real personal data like phone numbers or emails, and whether .env is kept off GitHub. Explain each problem in simple English and fix it only after I say yes. If a key is in an old version, tell me to turn that key off and make a new one. Do not rewrite old versions.</p>
+    <button class="copy" type="button" data-copy="Check this project for security problems before I publish it: passwords, API keys or tokens in any file or in old versions, real personal data like phone numbers or emails, and whether .env is kept off GitHub. Explain each problem in simple English and fix it only after I say yes. If a key is in an old version, tell me to turn that key off and make a new one. Do not rewrite old versions.">Copy</button><span class="copied" role="status" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- ============ 4 DEPLOY ============ -->
+<section class="part" id="deploy">
+  <span class="rank">Important</span>
+  <h2>Step 4: Put it online the right way</h2>
+  <p class="lede">Your landing page from Day 1 is on GitHub Pages. Here is what GitHub Pages can do, and how to put a website online safely.</p>
+
+  <figure class="fig" aria-label="From your laptop to a live link">
+    <div class="flow three">
+      <div><b>Your laptop</b><span>you build here</span></div>
+      <div class="s1"><b>GitHub</b><span>your saved versions</span></div>
+      <div class="s2"><b>Live link</b><span>anyone can open it</span></div>
+    </div>
+    <figcaption>A GitHub Pages link is always <b>username.github.io/project-name</b>. Only public projects get one.</figcaption>
+  </figure>
+
+  <div class="why"><strong>What GitHub Pages can and cannot do</strong>
+    <ul>
+      <li><b>Can:</b> show a website. Free.</li>
+      <li><b>Cannot:</b> keep a secret key, save your users' data, or have logins. Everything on it is public.</li>
+      <li>Your idea needs one of these? Ask Claude to plan it first: "Where will the secret key and the data live, and why?" Build only when you understand the answer.</li>
+    </ul>
+  </div>
+
+  <div class="do"><h3>Do this</h3>
+    <ul class="rules">
+      <li><b>Save often</b>Every time something works, save it to GitHub. Then you can always go back.</li>
+      <li><b>Check the live link, not only your laptop</b>Open it on your phone, and in a private browser window. Click every button.</li>
+      <li><b>Changed something and the link looks the same?</b>Wait a few minutes (up to 10), then refresh.</li>
+      <li><b>Changed the project name on GitHub?</b>The link changes too. Send people the new link.</li>
+    </ul>
+  </div>
+
+  <div class="prompt"><span class="lbl">Save your work: copy into Claude Code</span>
+    <p class="txt">Save my work to GitHub with a clear message. If this folder is not on GitHub yet, stop and tell me. Do not create anything on GitHub or make anything public until I say yes.</p>
+    <button class="copy" type="button" data-copy="Save my work to GitHub with a clear message. If this folder is not on GitHub yet, stop and tell me. Do not create anything on GitHub or make anything public until I say yes.">Copy</button><span class="copied" role="status" aria-live="polite"></span>
+  </div>
+  <div class="prompt"><span class="lbl">Put a website online: copy into Claude Code</span>
+    <p class="txt">Help me put this website online with GitHub Pages. First check for passwords, keys and real personal data, and show me what you found. Before you make anything public, tell me exactly what will become public and wait for my yes. At the end, tell me my live link.</p>
+    <button class="copy" type="button" data-copy="Help me put this website online with GitHub Pages. First check for passwords, keys and real personal data, and show me what you found. Before you make anything public, tell me exactly what will become public and wait for my yes. At the end, tell me my live link.">Copy</button><span class="copied" role="status" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- ============ 5 LEARN ============ -->
+<section class="part" id="learn">
+  <span class="rank">Important</span>
+  <h2>Step 5: Learn while you build</h2>
+  <p class="lede">Do not only ask Claude to do things. Ask it why. Every new word you learn means you need Claude a little less.</p>
+
+  <figure class="fig" aria-label="Four steps up">
+    <div class="stairs">
+      <div>Claude does it</div>
+      <div>Claude explains why</div>
+      <div>You know the words</div>
+      <div>You guide Claude</div>
+    </div>
+    <figcaption>Go one step up with every project.</figcaption>
+  </figure>
+
+  <div class="do"><h3>Do this</h3>
+    <ul class="rules">
+      <li><b>Write in your own language</b>Write to Claude in Arabic if that is easier. It answers in the language you write in.</li>
+      <li><b>Type grill me before you build</b>Claude asks you questions about your idea, one at a time, so you build the right thing.</li>
+      <li><b>Ask for the plan first</b>Type <b>/plan</b> and your task. Claude plans and changes nothing. Read the plan, ask questions, then say yes.</li>
+      <li><b>Ask why</b>Do not understand a step, a word or an error? Stop and ask. You can ask in Arabic.</li>
+      <li><b>Test each step yourself</b>After each change, open the page and try it. Tell Claude exactly what you see.</li>
+      <li><b>Questions, not building?</b>Use the Claude app or claude.ai. Use Claude Code when you want files changed.</li>
+    </ul>
+  </div>
+
+  <div class="prompt"><span class="lbl">Copy into Claude Code</span>
+    <p class="txt">Before you change anything, explain your plan in simple English and why you chose it. If you use a technical word, explain it in one short sentence.</p>
+    <button class="copy" type="button" data-copy="Before you change anything, explain your plan in simple English and why you chose it. If you use a technical word, explain it in one short sentence.">Copy</button><span class="copied" role="status" aria-live="polite"></span>
+  </div>
+  <div class="prompt"><span class="lbl">When you see an error</span>
+    <p class="txt">Explain this error in simple words: what it means, why it happened, and how we fix it. Then fix it.</p>
+    <button class="copy" type="button" data-copy="Explain this error in simple words: what it means, why it happened, and how we fix it. Then fix it.">Copy</button><span class="copied" role="status" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- ============ 6 SHORTCUTS ============ -->
+<section class="part" id="shortcuts">
+  <span class="rank">Useful</span>
+  <h2>Step 6: Cheat codes</h2>
+  <p class="lede">Type these in Claude Code. They save time every day.</p>
+
+  <div class="keys">
+    <div class="key"><code>Esc</code><p>Stop Claude right now. Your files stay as they are.</p></div>
+    <div class="key"><code>/clear</code><p>Empty the chat memory. Do it after every task.</p></div>
+    <div class="key"><code>/plan</code><p>Claude plans first and changes nothing.</p></div>
+    <div class="key"><code>/rewind</code><p>Go back to an earlier message and undo Claude's changes after it. It cannot undo an upload to GitHub.</p></div>
+    <div class="key"><code>/context</code><p>See how full the chat memory is.</p></div>
+    <div class="key"><code>/usage</code><p>See how much of your limit is left.</p></div>
+    <div class="key"><code>/resume</code><p>Open an old chat again.</p></div>
+    <div class="key"><code>/init</code><p>Make a CLAUDE.md notebook for your project.</p></div>
+    <div class="key"><code>@</code><p>Type @ and a file name to point Claude at that file.</p></div>
+  </div>
+</section>
+
+<!-- ============ 7 RESOURCES ============ -->
+<section class="part" id="resources">
+  <span class="rank">Useful</span>
+  <h2>Step 7: Where to learn more</h2>
+  <ul class="res">
+    <li><a href="https://academy.claude.com/courses/claude-code-101">Claude Code 101</a><span>Free course from Anthropic, about 1.5 hours. The habits in this pack, in more detail.</span></li>
+    <li><a href="https://code.claude.com/docs">Claude Code guide</a><span>The official guide. Start with "Quickstart" and "Best practices".</span></li>
+    <li><a href="https://academy.claude.com/courses/claude-code-in-action">Claude Code in Action</a><span>A free, longer course for when you feel comfortable.</span></li>
+    <li><a href="https://claude.ai">claude.ai</a><span>Ask questions, learn new words, plan ideas. You can ask Claude to answer in Arabic.</span></li>
+  </ul>
+</section>
+
+<footer>Made for the students of the KKU Claude Code Hackathon.</footer>
+</div>
+
+<script>
+document.querySelectorAll('button.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy');
+    var msg = btn.parentElement.querySelector('.copied');
+    var ok = 'Copied. Now paste it.';
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      msg.textContent = done ? ok : 'Copy did not work. Open this page in Chrome and try again.';
+    };
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = ok; }, fallback); } catch (e) { fallback(); }
+  });
+});
+</script>
+
+<script>
+(function () {
+  var nav = document.querySelector(".stepnav");
+  if (!nav) return;
+  var links = {}, current = null;
+  nav.querySelectorAll("a[data-step]").forEach(function (a) { links[a.getAttribute("data-step")] = a; });
+  function mark(id) {
+    if (id === current || !links[id]) return;
+    if (current && links[current]) { links[current].classList.remove("on"); links[current].removeAttribute("aria-current"); }
+    current = id;
+    var a = links[id];
+    a.classList.add("on"); a.setAttribute("aria-current", "step");
+    var left = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+    nav.scrollLeft = Math.max(0, left);
+  }
+  var ids = Object.keys(links), ticking = false;
+  function update() {
+    ticking = false;
+    var line = nav.getBoundingClientRect().bottom + 24, pick = ids[0];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && el.getBoundingClientRect().top <= line) pick = ids[i];
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) pick = ids[ids.length - 1];
+    mark(pick);
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
